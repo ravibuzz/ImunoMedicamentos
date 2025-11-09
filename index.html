@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Avançado: Reações de Hipersensibilidade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white p-4 shadow-md">
+        <div class="container mx-auto max-w-4xl flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold">MedSimulado Pro</h1>
+            <span class="text-sm opacity-80">Hipersensibilidade & Reações Adversas</span>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow container mx-auto max-w-4xl p-4 md:p-6">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="bg-white p-8 rounded-xl shadow-lg text-center mt-10 fade-in">
+            <h2 class="text-3xl font-bold text-blue-900 mb-4">Simulado Nível Superior</h2>
+            <p class="text-lg text-slate-600 mb-8">10 questões de alta complexidade sobre fisiopatologia das reações adversas e hipersensibilidade. Teste seus conhecimentos com gabarito comentado detalhado item a item.</p>
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-full transition-all transform hover:scale-105 shadow-md">
+                Iniciar Simulado
+            </button>
+        </div>
+
+        <!-- Quiz Container (Initially Hidden) -->
+        <div id="quiz-container" class="hidden fade-in">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm font-medium text-slate-500 mb-2">
+                    <span id="question-progress">Questão 1 de 10</span>
+                    <span id="score-display">Acertos: 0</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-6 md:p-8">
+                    <h3 class="text-lg md:text-xl font-semibold text-slate-900 mb-6 leading-relaxed" id="question-text">
+                        <!-- Question goes here -->
+                    </h3>
+
+                    <!-- Options List -->
+                    <div class="space-y-3" id="options-list">
+                        <!-- Options go here -->
+                    </div>
+                </div>
+
+                <!-- Feedback Section (Detailed Commentary) -->
+                <div id="feedback-section" class="hidden bg-slate-50 border-t border-slate-200 p-6 md:p-8">
+                    <div id="feedback-status" class="font-bold text-lg mb-4"></div>
+                    <h4 class="font-semibold text-slate-700 mb-3 uppercase text-sm tracking-wider">Análise das Alternativas:</h4>
+                    <div id="detailed-rationale" class="space-y-4 text-sm md:text-base">
+                        <!-- Detailed rationales go here -->
+                    </div>
+                    <button id="next-btn" onclick="nextQuestion()" class="mt-8 w-full md:w-auto bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center mx-auto">
+                        Próxima Questão
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen (Initially Hidden) -->
+        <div id="results-screen" class="hidden bg-white p-8 rounded-xl shadow-lg text-center mt-10 fade-in">
+            <div class="mb-6">
+                <div class="inline-flex items-center justify-center w-24 h-24 bg-blue-100 text-blue-600 rounded-full mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-900">Simulado Finalizado!</h2>
+            </div>
+            
+            <div class="text-5xl font-extrabold text-blue-600 mb-2" id="final-score">0%</div>
+            <p class="text-xl text-slate-600 mb-8" id="final-message">Sua pontuação final</p>
+            
+            <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-8">
+                <div class="bg-green-100 p-4 rounded-lg">
+                    <span class="block text-2xl font-bold text-green-700" id="correct-count">0</span>
+                    <span class="text-sm text-green-800">Acertos</span>
+                </div>
+                <div class="bg-red-100 p-4 rounded-lg">
+                    <span class="block text-2xl font-bold text-red-700" id="incorrect-count">0</span>
+                    <span class="text-sm text-red-800">Erros</span>
+                </div>
+            </div>
+
+            <button onclick="restartQuiz()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-full transition-all">
+                Refazer Simulado
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400 py-4 text-center text-sm mt-8">
+        <p>MedSimulado Pro • Fisiopatologia Avançada</p>
+    </footer>
+
+    <script>
+        // --- QUIZ DATA ---
+        // Todos os 10 exercícios foram transcritos exatamente aqui, com a adição dos comentários detalhados por alternativa.
+        const quizData = [
+            {
+                question: "A classificação das reações adversas a medicamentos é fundamental para o manejo clínico adequado. Considerando a distinção entre reações previsíveis e aquelas imunológicas ou idiossincráticas, e a definição estrita de \"alergia\" no contexto da hipersensibilidade, assinale a alternativa correta:",
+                options: [
+                    "Todas as reações de hipersensibilidade são, por definição, alérgicas, uma vez que envolvem mecanismos imunológicos mediados por imunoglobulinas ou células T.",
+                    "A urticária aguda induzida por opioides é classificada classicamente como uma reação de hipersensibilidade Tipo I de Gell e Coombs, pois sua apresentação clínica é idêntica à mediada por IgE.",
+                    "O termo \"alergia\", em seu sentido estrito, deve ser reservado para um subtipo específico de hipersensibilidade: aquela mediada por IgE, excluindo-se, portanto, reações mediadas por imunocomplexos ou linfócitos T deste termo específico.",
+                    "As reações idiossincráticas são aquelas previsíveis, dependentes da dose e relacionadas diretamente ao efeito farmacológico primário da droga, diferenciando-se das imunológicas apenas pela ausência de memória imune."
+                ],
+                correctIndex: 2,
+                rationales: [
+                    "Incorreta. O texto diferencia 'hipersensibilidade' (resposta imune exagerada) de 'alergia'. Nem toda hipersensibilidade é alergia no sentido estrito.",
+                    "Incorreta. A urticária por opioides é uma reação pseudoalérgica (não-IgE dependente) que ativa mastócitos diretamente, não sendo uma reação Tipo I clássica (que exige IgE).",
+                    "Correta. Conforme o texto, 'Alergia' no sentido estrito refere-se apenas às reações mediadas por IgE (Tipo I). As demais são hipersensibilidades, mas não 'alergias' nessa definição restrita.",
+                    "Incorreta. As reações idiossincráticas, por definição, NÃO são previsíveis e não estão relacionadas ao efeito farmacológico primário da droga."
+                ]
+            },
+            {
+                question: "Uma paciente de 28 anos desenvolve urticária generalizada 20 minutos após a administração de um contraste radiológico. O mecanismo fisiopatológico subjacente a este quadro clínico, comparado a uma reação anafilática por amoxicilina, difere fundamentalmente pois:",
+                options: [
+                    "A reação ao contraste é mediada por imunocomplexos (Tipo III) formados agudamente, enquanto a amoxicilina atua como hapteno em uma reação Tipo I.",
+                    "A urticária por contraste ocorre por ativação direta e não-imunológica dos mastócitos, independente de IgE pré-formada, ao passo que a reação à amoxicilina requer sensibilização prévia e cross-linking de IgE.",
+                    "Ambas são reações do Tipo I, mas o contraste atua como um superantígeno ativando linfócitos T de forma maciça, enquanto a amoxicilina segue a via clássica do receptor FcεRI.",
+                    "A reação ao contraste é uma resposta tardia mediada por linfócitos T (Tipo IV), apesar da rapidez dos sintomas, devido à memória imunológica de exposições cruzadas a outros iodos."
+                ],
+                correctIndex: 1,
+                rationales: [
+                    "Incorreta. Reações imediatas (20 minutos) não são mediadas por imunocomplexos (Tipo III), que têm latência de horas a dias.",
+                    "Correta. O texto cita contrastes iodados como exemplos de ativadores diretos de mastócitos (reação anafilactoide ou não-IgE), diferentemente da amoxicilina que induz produção de IgE específica (Tipo I verdadeiro).",
+                    "Incorreta. Contrastes geralmente não atuam como superantígenos em reações imediatas, e a ativação por contraste não é considerada Tipo I (mediada por IgE).",
+                    "Incorreta. Uma reação que ocorre em 20 minutos não é mediada por linfócitos T (Tipo IV), cuja latência é de dias."
+                ]
+            },
+            {
+                question: "Na Trombocitopenia Induzida por Heparina (HIT), observa-se um paradoxo clínico onde há redução plaquetária concomitante a um estado pró-trombótico. Com base na fisiopatologia descrita para as reações do Tipo II, esse fenômeno ocorre porque:",
+                options: [
+                    "Os imunocomplexos de heparina-PF4 depositam-se no endotélio vascular (Tipo III), causando vasculite e trombose secundária, enquanto consomem plaquetas perifericamente.",
+                    "A heparina induz uma reação do Tipo IV, onde linfócitos T citotóxicos destroem os megacariócitos na medula óssea, e a liberação de granzimas ativa a cascata de coagulação sistemicamente.",
+                    "O anticorpo IgG formado não apenas marca a plaqueta para destruição (causando a trombocitopenia), mas sua ligação ao complexo heparina-PF4 na superfície plaquetária causa ativação direta das mesmas, com liberação de trombina.",
+                    "Ocorre uma reação cruzada onde anticorpos IgE, originalmente formados contra a heparina, ligam-se aos mastócitos perivasculares, cuja degranulação massiva leva à agregação plaquetária paradoxal."
+                ],
+                correctIndex: 2,
+                rationales: [
+                    "Incorreta. A HIT é classicamente uma reação Tipo II (anticorpo contra antígeno na superfície celular), não Tipo III (depósito tecidual de imunocomplexos solúveis).",
+                    "Incorreta. A HIT é mediada por anticorpos (IgG), não por linfócitos T (Tipo IV).",
+                    "Correta. O texto explica que o anticorpo IgG se liga às plaquetas e as ATIVA, liberando trombina e gerando trombos, além de marcá-las para destruição (plaquetopenia).",
+                    "Incorreta. A HIT é mediada por IgG, não IgE, e o mecanismo principal não é a degranulação mastocitária perivascular."
+                ]
+            },
+            {
+                question: "Sobre a latência e os mecanismos efetores das reações de hipersensibilidade de Gell e Coombs, analise as assertivas e identifique a correlação correta:",
+                options: [
+                    "Tipo I: latência de dias a semanas; mediada por linfócitos T e recrutamento de eosinófilos.",
+                    "Tipo II: latência de minutos; mediada por imunocomplexos solúveis que ativam o complemento.",
+                    "Tipo III: latência de horas a dias; mediada por depósito de complexos antígeno-anticorpo nos tecidos.",
+                    "Tipo IV: latência de horas; mediada por anticorpos IgG que atacam diretamente células alvo."
+                ],
+                correctIndex: 2,
+                rationales: [
+                    "Incorreta. Tipo I tem latência de minutos e é mediada por IgE/mastócitos. A descrição dada é compatível com Tipo IV (ex: DRESS).",
+                    "Incorreta. Tipo II tem latência de horas/dias e é mediada por anticorpos contra antígenos fixos, não complexos solúveis (que é Tipo III).",
+                    "Correta. Conforme a tabela do texto: Tipo III envolve imunocomplexos e latência de horas a dias.",
+                    "Incorreta. Tipo IV tem latência longa (dias a semanas) e é mediada por células T, não por anticorpos IgG."
+                ]
+            },
+            {
+                question: "Considerando os mecanismos de dano tecidual nas reações de hipersensibilidade, a diferenciação crucial entre o Tipo II e o Tipo III reside no fato de que:",
+                options: [
+                    "No Tipo II, o antígeno é solúvel e circula livremente no plasma, enquanto no Tipo III o antígeno está fixo na superfície celular ou matriz tecidual.",
+                    "No Tipo II, o anticorpo (IgG ou IgM) dirige-se contra estruturas presentes na superfície da própria célula (fixo), enquanto no Tipo III o dano advém do depósito tecidual de complexos formados por antígenos solúveis e anticorpos circulantes.",
+                    "O Tipo II não envolve ativação do sistema complemento, sendo puramente mediado por fagocitose, ao passo que o Tipo III depende exclusivamente da ativação do complemento para gerar inflamação.",
+                    "O Tipo II é sempre uma reação autoimune \"verdadeira\", sem relação com fármacos, enquanto o Tipo III é exclusivamente desencadeado por agentes externos como medicamentos ou bactérias."
+                ],
+                correctIndex: 1,
+                rationales: [
+                    "Incorreta. Inverteu as definições. Tipo II é antígeno fixo, Tipo III é antígeno solúvel.",
+                    "Correta. Esta é a distinção fundamental de Gell e Coombs apresentada no texto: Tipo II = ataque direto à célula; Tipo III = dano colateral por depósito de complexos circulantes.",
+                    "Incorreta. O Tipo II pode sim envolver ativação do complemento na superfície celular para gerar lise (ex: anemia hemolítica).",
+                    "Incorreta. Ambos podem ser induzidos por fármacos (ex: HIT é Tipo II, Lúpus induzido por hidralazina é Tipo III)."
+                ]
+            },
+            {
+                question: "Um paciente em uso crônico de hidralazina desenvolve quadro de febre, artralgia e rash malar, com FAN positivo e anticorpos anti-histona reagentes. O médico suspende o fármaco e o quadro remite. A resolução do quadro após a suspensão ocorre fisiopatologicamente porque:",
+                options: [
+                    "A hidralazina atuava como um superantígeno para células T; sem ela, cessa a produção de citocinas inflamatórias do Tipo IV.",
+                    "A eliminação da droga remove o \"gatilho\" antigênico solúvel necessário para a formação contínua de imunocomplexos circulantes que estavam se depositando nos tecidos.",
+                    "A suspensão da droga permite a regeneração das proteínas de superfície celular que estavam sendo alteradas pela droga e atacadas por anticorpos IgG (Tipo II).",
+                    "A droga inibia a depuração hepática de IgE; sua retirada normaliza os níveis de imunoglobulina e cessa a ativação mastocitária crônica."
+                ],
+                correctIndex: 1,
+                rationales: [
+                    "Incorreta. Lúpus induzido por hidralazina é uma reação Tipo III (imunocomplexos), não Tipo IV (superantígeno/células T).",
+                    "Correta. O texto explica que a hidralazina é o antígeno solúvel. Sua retirada cessa a formação dos complexos que estavam se depositando e causando a inflamação.",
+                    "Incorreta. Este mecanismo descreve uma reação Tipo II, mas o Lúpus induzido é classificado no texto como Tipo III.",
+                    "Incorreta. O mecanismo não envolve IgE (Tipo I) nem sua depuração hepática."
+                ]
+            },
+            {
+                question: "Diferenciar clinicamente um lúpus eritematoso sistêmico (LES) idiopático de um lúpus induzido por drogas (reação Tipo III) pode ser desafiador. Com base nas características clássicas descritas para o lúpus induzido por drogas, um elemento diferenciador chave é:",
+                options: [
+                    "A presença invariável de acometimento renal grave e crises convulsivas no lúpus induzido por drogas, raros no LES idiopático.",
+                    "A ausência de anticorpos anti-histonas no lúpus induzido por drogas, que são patognomônicos do LES idiopático.",
+                    "A tendência do lúpus induzido por drogas em poupar os rins e o sistema nervoso central, ao contrário do LES clássico.",
+                    "O caráter irreversível do lúpus induzido por drogas, que mantém sua atividade inflamatória mesmo anos após a suspensão do agente causador devido à quebra definitiva da tolerância imunológica."
+                ],
+                correctIndex: 2,
+                rationales: [
+                    "Incorreta. O texto afirma o oposto: rins e sistema nervoso geralmente NÃO são acometidos no induzido por drogas.",
+                    "Incorreta. O anti-histona positivo é CARACTERÍSTICO do lúpus induzido por drogas, conforme o texto.",
+                    "Correta. O texto destaca explicitamente que rins e sistema nervoso geralmente não são acometidos no lúpus induzido, diferentemente do clássico.",
+                    "Incorreta. O lúpus induzido por drogas melhora após a suspensão do medicamento, sendo reversível."
+                ]
+            },
+            {
+                question: "A Síndrome DRESS (Drug Reaction with Eosinophilia and Systemic Symptoms) representa uma reação grave do Tipo IV. Assinale a alternativa que descreve corretamente a combinação de latência típica, mediadores celulares envolvidos e classes farmacológicas frequentemente implicadas:",
+                options: [
+                    "Latência: 2 a 6 horas; Mediadores: Imunocomplexos e Complemento; Drogas: Penicilinas e contrastes iodados.",
+                    "Latência: 3 semanas; Mediadores: Linfócitos T, citocinas (TNF-alfa, IL-5, IFN-gama), perforinas e granzimas; Drogas: Anticonvulsivantes aromáticos e alopurinol.",
+                    "Latência: 15 minutos; Mediadores: IgE e Histamina; Drogas: Opioides e AINEs.",
+                    "Latência: 7 dias; Mediadores: Anticorpos IgG anti-plaquetários; Drogas: Heparinas e quinidina."
+                ],
+                correctIndex: 1,
+                rationales: [
+                    "Incorreta. Latência de horas e imunocomplexos sugerem Tipo III. DRESS tem latência longa (semanas).",
+                    "Correta. Corresponde perfeitamente à descrição do texto: reação tardia (ex: 3 semanas), mediada por células T e citocinas, causada por anticonvulsivantes aromáticos.",
+                    "Incorreta. Descreve uma reação Tipo I ou anafilactoide, não DRESS.",
+                    "Incorreta. Descreve mecanismos semelhantes à HIT ou púrpuras trombocitopênicas (Tipo II), não DRESS."
+                ]
+            },
+            {
+                question: "No exame físico dermatológico de reações adversas a drogas, a distinção semiológica entre urticária e exantema é crucial para inferir o mecanismo fisiopatológico subjacente. De acordo com as definições clássicas:",
+                options: [
+                    "O exantema caracteriza-se por pápulas edematosas transitórias que migram pelo corpo em menos de 24 horas, indicando mecanismo celular tardio (Tipo IV).",
+                    "A urticária é uma lesão fixa, que permanece no mesmo local por vários dias, mediada por depósito de imunocomplexos (Tipo III).",
+                    "A urticária consiste em placas eritemo-edematosas com prurido intenso, que permanecem no mesmo local por menos de 24 horas; já o exantema tende a ser fixo no mesmo local por dias, com prurido variável.",
+                    "O eritema pigmentar fixo é uma variante da urticária, pois embora recorra no mesmo local, cada lesão individual dura menos de 24 horas e é mediada por IgE."
+                ],
+                correctIndex: 2,
+                rationales: [
+                    "Incorreta. A descrição \"pápulas edematosas transitórias < 24h\" corresponde à urticária, não exantema.",
+                    "Incorreta. A urticária é transitória (<24h no mesmo local), não fixa por dias.",
+                    "Correta. Reproduz exatamente a distinção feita na página 4 do texto base.",
+                    "Incorreta. O eritema pigmentar fixo é mediado por linfócitos T (Tipo IV) e a lesão dura dias (é fixa), não menos de 24h."
+                ]
+            },
+            {
+                question: "Analise o seguinte cenário: Um paciente apresenta lesão cutânea recorrente, sempre na mesma localização anatômica, que surge horas a dias após a ingestão de um determinado analgésico. A biópsia revela infiltrado rico em linfócitos T. Este quadro clínico (eritema pigmentar fixo) é melhor classificado como uma reação de hipersensibilidade do tipo:",
+                options: [
+                    "Tipo I, devido à recorrência rápida após reexposição.",
+                    "Tipo III, devido à localização fixa sugerindo depósito de imunocomplexos in situ.",
+                    "Tipo IV, sendo uma reação mediada por células T com memória residentes na pele daquela localização específica.",
+                    "Tipo II, pois a droga liga-se a queratinócitos específicos naquela área, tornando-os alvos para IgG citotóxica."
+                ],
+                correctIndex: 2,
+                rationales: [
+                    "Incorreta. Apesar de recorrer, não é mediada por IgE/mastócitos, mas sim por células T.",
+                    "Incorreta. A lesão fixa não se deve a depósito de imunocomplexos neste caso, mas à reativação local de linfócitos T.",
+                    "Correta. O texto classifica eritema pigmentar fixo como reação mediada por linfócitos T (Tipo IV), que reagem sempre no mesmo local devido à memória imunológica localizada.",
+                    "Incorreta. O mecanismo principal é celular (linfócitos T), não humoral citotóxico (IgG)."
+                ]
+            }
+        ];
+
+        // --- APP STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        // --- DOM ELEMENTS ---
+        const startScreen = document.getElementById('start-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsList = document.getElementById('options-list');
+        const feedbackSection = document.getElementById('feedback-section');
+        const feedbackStatus = document.getElementById('feedback-status');
+        const detailedRationale = document.getElementById('detailed-rationale');
+        const progressBar = document.getElementById('progress-bar');
+        const questionProgress = document.getElementById('question-progress');
+        const scoreDisplay = document.getElementById('score-display');
+        const finalScoreEl = document.getElementById('final-score');
+        const correctCountEl = document.getElementById('correct-count');
+        const incorrectCountEl = document.getElementById('incorrect-count');
+        const nextBtn = document.getElementById('next-btn');
+
+        // --- FUNCTIONS ---
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            feedbackSection.classList.add('hidden');
+            const currentQuizData = quizData[currentQuestionIndex];
+
+            // Update texts
+            questionText.innerText = currentQuizData.question;
+            questionProgress.innerText = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+            scoreDisplay.innerText = `Acertos: ${score}`;
+            
+            // Update Progress Bar
+            const progressPercent = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${Math.max(progressPercent, 5)}%`;
+
+            // Clear and populate options
+            optionsList.innerHTML = '';
+            currentQuizData.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-3 text-slate-400 option-letter">${String.fromCharCode(65 + index)}.</span> <span class="text-left">${option}</span>`;
+                button.className = 'w-full text-left p-4 rounded-lg border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition-all flex items-start';
+                button.setAttribute('data-index', index);
+                button.onclick = () => selectOption(index);
+                optionsList.appendChild(button);
+            });
+        }
+
+        function selectOption(selectedIndex) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const currentQuizData = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQuizData.correctIndex;
+            const options = optionsList.children;
+
+            // Update Score
+            if (isCorrect) {
+                score++;
+                scoreDisplay.innerText = `Acertos: ${score}`;
+                feedbackStatus.innerHTML = '<span class="text-green-600 flex items-center"><svg class="h-6 w-6 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg> Resposta Correta!</span>';
+            } else {
+                feedbackStatus.innerHTML = '<span class="text-red-600 flex items-center"><svg class="h-6 w-6 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg> Resposta Incorreta.</span>';
+            }
+
+            // Style options after selection
+            for (let i = 0; i < options.length; i++) {
+                options[i].disabled = true;
+                options[i].classList.remove('hover:border-blue-500', 'hover:bg-blue-50');
+                
+                if (i === currentQuizData.correctIndex) {
+                    // Highlight correct answer green
+                    options[i].classList.add('bg-green-100', 'border-green-500', 'text-green-900');
+                    options[i].querySelector('.option-letter').classList.replace('text-slate-400', 'text-green-700');
+                } else if (i === selectedIndex && !isCorrect) {
+                    // Highlight selected wrong answer red
+                    options[i].classList.add('bg-red-100', 'border-red-500', 'text-red-900');
+                    options[i].querySelector('.option-letter').classList.replace('text-slate-400', 'text-red-700');
+                } else {
+                    options[i].classList.add('opacity-50');
+                }
+            }
+
+            // Populate and show detailed rationale for ALL options
+            detailedRationale.innerHTML = '';
+            currentQuizData.rationales.forEach((rationale, index) => {
+                const rationaleItem = document.createElement('div');
+                const letter = String.fromCharCode(65 + index);
+                const isThisCorrect = index === currentQuizData.correctIndex;
+                
+                rationaleItem.className = `p-3 rounded-lg border ${isThisCorrect ? 'bg-green-50 border-green-200' : 'bg-white border-slate-200'}`;
+                rationaleItem.innerHTML = `
+                    <div class="flex items-start">
+                        <span class="font-bold mr-2 ${isThisCorrect ? 'text-green-700' : 'text-slate-500'}">${letter})</span>
+                        <p class="${isThisCorrect ? 'text-green-800' : 'text-slate-600'}">${rationale}</p>
+                    </div>
+                `;
+                detailedRationale.appendChild(rationaleItem);
+            });
+
+            feedbackSection.classList.remove('hidden');
+            
+            // Auto scroll to feedback on mobile if needed
+            if (window.innerWidth < 768) {
+                setTimeout(() => {
+                    feedbackSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }
+
+            // Update button text if last question
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerHTML = 'Ver Resultados Finais';
+            } else {
+                nextBtn.innerHTML = `Próxima Questão <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>`;
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+                window.scrollTo(0, 0);
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            finalScoreEl.innerText = `${percentage}%`;
+            correctCountEl.innerText = score;
+            incorrectCountEl.innerText = quizData.length - score;
+
+            let message = "";
+            if (percentage === 100) {
+                message = "Excelente! Domínio total do assunto.";
+            } else if (percentage >= 80) {
+                message = "Muito bom! Você tem um conhecimento sólido.";
+            } else if (percentage >= 60) {
+                message = "Bom, mas há espaço para revisão.";
+            } else {
+                message = "Recomendamos revisar o material de estudo.";
+            }
+            document.getElementById('final-message').innerText = message;
+        }
+
+        function restartQuiz() {
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+    </script>
+</body>
+</html>
